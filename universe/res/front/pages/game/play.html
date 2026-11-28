@@ -1,31 +1,39 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-    <title>Play Game</title>
-    <style type="text/css">
-      canvas {
-        border: 1px solid black;
-        display: block;
-        margin: auto;
-       }
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JBGame</title>
+    <style>
+        html, body { margin: 0; background: #0d1117; color: #c9d1d9; font-family: Verdana, sans-serif; }
+        #wrap { max-width: 840px; margin: 0 auto; padding: 8px; }
+        canvas { display: block; margin: 0 auto; max-width: 100%; height: auto; border: 1px solid #000; background: #20324a; }
+        #under { display: none; margin-top: 6px; gap: 8px; align-items: center; }
+        body.in-game #under { display: flex; }
+        #chatInput { flex: 1; min-width: 0; padding: 7px 8px; font: 13px Verdana, sans-serif; background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 3px; }
+        #chatInput:focus { outline: 2px solid #58a6ff; outline-offset: 0; }
+        #pad { display: none; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 42px); gap: 4px; }
+        #pad button { font-size: 18px; background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 4px; touch-action: none; }
+        @media (pointer: coarse) { body.in-game #pad { display: grid; } }
+        p.note { font-size: 12px; color: #8b949e; text-align: center; margin: 8px 0 0; }
+        p.note a { color: #58a6ff; }
     </style>
 </head>
 <body>
-<p><a href="../../index.html"><<< Return to home page</a></p>
-	<!--- <h1 style="text-align:center;">Gameplay Screen</h1> --->
-<p id="playerInfo"></p>
-<div id = 'Main'>
-    <h2 id = "coordinates"></h2>
-    <h2 id = "statusCode"></h2>
-    <!---<canvas id="canvas" width="740" height="680"></canvas> --->
+<div id="wrap">
     <canvas id="canvas" width="600" height="600"></canvas>
-    <div style="text-align:center;">
-        <p><br></p>
-    <!---<button id="gameDoor">Enter Game</button> --->
+    <div id="under">
+        <input id="chatInput" maxlength="120" placeholder="Press Enter to chat" autocomplete="off" aria-label="Chat message">
+        <div id="pad" aria-label="Movement">
+            <span></span><button type="button" data-dir="up" aria-label="Up">&#9650;</button><span></span>
+            <button type="button" data-dir="left" aria-label="Left">&#9664;</button><button type="button" data-dir="down" aria-label="Down">&#9660;</button><button type="button" data-dir="right" aria-label="Right">&#9654;</button>
+        </div>
     </div>
-    <p id="msgText"></p>
+    <p class="note">JBGame, a multiplayer tile world on the <a href="https://github.com/kanetempleton/JBend">JBend</a> backend.
+        Source: <a href="https://github.com/kanetempleton/JBGame">github.com/kanetempleton/JBGame</a></p>
 </div>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-<script type="module" src="play.js"></script>
+<!-- JBend fills these in from application.conf (set jbgame-api / set jbgame-ws). Left as they are, play.js uses its defaults. -->
+<script>window.JBGAME = { api: "{{jbend:jbgame-api}}", ws: "{{jbend:jbgame-ws}}" };</script>
+<script src="play.js"></script>
 </body>
 </html>

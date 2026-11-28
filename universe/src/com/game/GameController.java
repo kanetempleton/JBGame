@@ -1,106 +1,172 @@
 package com.game;
 
+import com.Main;
+import com.console.Console;
+import com.db.DatabaseUtility;
+import com.db.ServerQuery;
 import com.game.entity.player.Player;
-import com.server.entity.*;
-import com.db.*;
-import com.game.map.*;
+import com.game.map.Map;
+import com.server.entity.ServerConnection;
+import com.server.login.LoginHandler;
 
-public class GameController {
+/**
+ * Getting players in and out of the game: checking who they are, loading and
+ * saving their character, and telling everyone else they arrived or left.
+ */
+public class GameController extends DatabaseUtility {
 
-    private Engine game;
-
+    private final Engine game;
+    private String players = "jbgame_players";
+    private int guestCounter;
 
     public GameController(Engine g) {
-        game=g;
+        game = g;
     }
 
-    private void createNewPlayer(Player P) {
-        Player.initNewPlayer(P);
-        new ServerQuery(game.getPacketHandler(),P.getConnection(),"insert into players(username,x,y,z) values('"+P.getUsername()+"',"+P.getX()+","+P.getY()+","+P.getZ()+")") {
-            public void done() {
-                System.out.println("new player created: "+P.getUsername());
-                joinPlayer(P);
-            }
-        };
+    void init(String table) {
+        players = table;
+        new ServerQuery(this, "CREATE TABLE IF NOT EXISTS " + players + " (username VARCHAR(32) PRIMARY KEY, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL DEFAULT 0)");
     }
 
-    public void savePlayerToDatabase(Player P) {
-        new ServerQuery(game.getPacketHandler(),P.getConnection(),"update players set "+P.databaseSaveString()+" where username='"+P.getUsername()+"'") {
-            public void done() {
-                System.out.println("saved player "+P.getUsername()+" to database");
-            }
-        };
-    }
-
-    private void loadPlayerFromDatabase(Player P) {
-        new ServerQuery(game.getPacketHandler(),P.getConnection(),"select "+Player.databaseLoadString+" from players where username='"+P.getUsername()+"';") {
-            public void done() {
-                P.loadFromDatabaseResponse(getResponse());
-                joinPlayer(P);
-            }
-        };
-    }
-
-    /* loginNewPlayer(c,name):
-        called from packet handler when player account doesn't exist.
-        creates a player object and loads it with new info, then joins game.
-        saves the new player to database.
+    /**
+     * A connection asked to join. Three ways in:
+     * the name {@code guest} plays without an account; a connection that
+     * already carries a JBend session joins as that account; anything else is
+     * checked as a username and password.
      */
-    public void loginNewPlayer(ServerConnection c, String name) {
-        Player p = new Player(c,name);
-        createNewPlayer(p);
-    }
-    /* loginPlayer(c,name):
-        called from packet handler when player account already exists.
-        creates a player object and loads its info, then joins game
-     */
-    public void loginPlayer(ServerConnection c, String name) {
-        Player p = new Player(c,name);
-        loadPlayerFromDatabase(p);
-    }
-
-    /* joinPlayer(p):
-        add player p to the game
-        load the player data to p first
-     */
-    public void joinPlayer(Player p) {
-        game.entityManager().addPlayer(p);
-        sendPlayerData(p);
-    }
-
-    /* logoutPlayer(p):
-        remove player p from game and update player count.
-        also drop the connection with p
-     */
-    public void logoutPlayer(Player p) {
-        p.getConnection().disconnect();
-        game.entityManager().removePlayer(p);
-    }
-
-
-    public void sendPlayerData(Player p) {
-        p.getConnection().sendMessage("hereyouare:"+p.getX()+","+p.getY()+","+p.getZ()+"");
-
-
-        String m2 = "";
-        for (int i=0; i<50; i++) {
-            for (int j=0; j<50; j++) {
-                m2+=""+(int)(Math.random()*5)+" ";
+    public void attemptLogin(final ServerConnection c, final String user, final String pass) {
+        synchronized (game.lock) {
+            if (game.entityManager().getPlayerForConnection(c) != null)
+                return;
+            if (game.entityManager().numPlayers() >= Engine.MAX_PLAYERS) {
+                refuse(c, "loginfail:The world is full. Try again in a minute.");
+                return;
             }
         }
-        String mapString = "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 "
-                          +"1 0 0 0 0 0 0 0 0 0 0 0 0 0 1 "
-                          +"1 0 3 4 0 0 0 0 0 0 0 0 0 0 1 "
-                          +"1 0 0 0 0 0 0 0 0 0 0 0 0 0 1 "
-                          +"1 2 2 2 0 0 2 2 2 2 2 2 2 2 1 ";
-        mapString = mapString+""+mapString+""+mapString;
-       // System.out.println(m2);
-      //  String map3 = "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 6 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 5 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 5 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 ";
-
-       game.map().mapDump(p.getConnection(),1,Map.mapcode(p.getX()/50,p.getY()/50));
-      //  p.getConnection().sendMessage("fillmap:"+map3);
+        if (user.equalsIgnoreCase("guest")) {
+            String name;
+            synchronized (game.lock) {
+                do {
+                    name = "guest" + (100 + (guestCounter++ * 37 + (int) (Math.random() * 30)) % 900);
+                } while (game.entityManager().getPlayerByName(name) != null);
+            }
+            joinPlayer(new Player(c, name, true));
+            return;
+        }
+        if (c.getUser() != null && (user.isEmpty() || user.equalsIgnoreCase(c.getUser()))) {
+            enter(c, c.getUser());
+            return;
+        }
+        LoginHandler login = Main.launcher.getLoginHandler();
+        if (login == null) {
+            refuse(c, "loginfail:Accounts are not enabled on this server. Play as a guest.");
+            return;
+        }
+        login.verify(user, pass, c.getClientIP(), new LoginHandler.Callback() {
+            public void result(LoginHandler.Result r) {
+                if (r.ok)
+                    enter(c, r.username);
+                else if (r.code.equals("invalid"))
+                    refuse(c, "invalidpw");
+                else
+                    refuse(c, "loginfail:" + r.message);
+            }
+        });
     }
 
+    private void refuse(ServerConnection c, String message) {
+        c.sendMessage(message);
+        c.disconnect();
+    }
 
+    /** An authenticated account enters: load its character, or make a new one. */
+    private void enter(final ServerConnection c, final String username) {
+        synchronized (game.lock) {
+            Player already = game.entityManager().getPlayerByName(username);
+            if (already != null) { // logging in again takes over from the old connection
+                already.send("loginfail:You logged in from somewhere else.");
+                leave(already, true);
+            }
+        }
+        new ServerQuery(this, c, "SELECT x, y, z FROM " + players + " WHERE username = ?", username) {
+            public void done() {
+                final Player p = new Player(c, username, false);
+                if (failed()) {
+                    refuse(c, "loginfail:The game database is unavailable right now. Play as a guest.");
+                    return;
+                }
+                if (responseSize() == 0) {
+                    new ServerQuery(GameController.this, c, "INSERT INTO " + players + " (username, x, y, z) VALUES (?, ?, ?, ?)",
+                            username, p.getX(), p.getY(), p.getZ()) {
+                        public void done() {
+                            Console.output("JBGame", "New character for " + username);
+                            joinPlayer(p);
+                        }
+                    };
+                    return;
+                }
+                try {
+                    int x = Integer.parseInt(value("x")), y = Integer.parseInt(value("y")), z = Integer.parseInt(value("z"));
+                    if (Map.inBounds(x, y))
+                        p.setCoordinates(x, y, z);
+                } catch (NumberFormatException e) { /* keep the start position */ }
+                joinPlayer(p);
+            }
+        };
+    }
 
+    /** Put a player into the world and introduce them to whoever is nearby. */
+    public void joinPlayer(Player p) {
+        synchronized (game.lock) {
+            if (p.getConnection().isClosed())
+                return;
+            if (!game.entityManager().addPlayer(p)) {
+                refuse(p.getConnection(), "loginfail:The world is full.");
+                return;
+            }
+            p.send("welcome:" + p.getGameID() + ":" + p.getUsername());
+            p.send("hereyouare:" + p.coords());
+            game.map().mapDump(p.getConnection(), 1, Map.mapcode(p.getX() / Map.SECTION, p.getY() / Map.SECTION));
+            for (Player other : game.entityManager().players()) {
+                if (other == p)
+                    continue;
+                p.send("playername:" + other.getGameID() + ":" + other.getUsername());
+                other.send("playername:" + p.getGameID() + ":" + p.getUsername());
+                p.send("hereisplayer:" + other.getGameID() + ":" + other.coords());
+                other.send("hereisplayer:" + p.getGameID() + ":" + p.coords());
+                other.send("chat::" + p.getUsername() + " has entered the world.");
+            }
+            for (Player everyone : game.entityManager().players())
+                everyone.send("online:" + game.entityManager().numPlayers());
+            Console.output("JBGame", p.getUsername() + " joined (" + game.entityManager().numPlayers() + " online)");
+        }
+    }
+
+    /** Take a player out of the world, save them, and tell everyone. */
+    public void leave(Player p, boolean closeConnection) {
+        synchronized (game.lock) {
+            if (game.entityManager().getPlayerForConnection(p.getConnection()) != p)
+                return;
+            game.entityManager().removePlayer(p);
+            savePlayerToDatabase(p);
+            for (Player other : game.entityManager().players()) {
+                other.send("hereisplayer:" + p.getGameID() + ":-2,-2,-2");
+                other.send("chat::" + p.getUsername() + " has left.");
+                other.send("online:" + game.entityManager().numPlayers());
+            }
+            Console.output("JBGame", p.getUsername() + " left (" + game.entityManager().numPlayers() + " online)");
+        }
+        if (closeConnection) {
+            p.send("goodbye");
+            p.getConnection().disconnect();
+        }
+    }
+
+    public void savePlayerToDatabase(Player p) {
+        if (p.isGuest())
+            return;
+        new ServerQuery(this, "UPDATE " + players + " SET x = ?, y = ?, z = ? WHERE username = ?", p.getX(), p.getY(), p.getZ(), p.getUsername());
+    }
+
+    public void serverAction(ServerQuery q) { }
 }

@@ -1,0 +1,33 @@
+# JBGame: a multiplayer tile world on the JBend backend.
+# Copy this file to application.conf and adjust it. Full reference:
+# https://kanetempleton.com/JBend/docs/configuration.html
+
+app-id:jbgame
+
+# MySQL or MariaDB. Players' positions and accounts are stored here.
+# Guests can play without it; accounts cannot.
+dataserver:
+source localhost jbgame
+credentials jbgame change-me
+
+login:
+sessions 7d
+
+# The website and the game client (res/front).
+webserver:
+listen 8080
+home res/front
+upgrade /ws 8091
+set jbgame-ws ../../ws
+set jbgame-api ../../api/
+
+# The game's WebSocket endpoint. The web server above hands /ws to it,
+# so only port 8080 has to be reachable from outside.
+websocket:
+listen 8091
+bind 127.0.0.1
+handler com.game.net.GameSocket
+
+# The game loop.
+app:
+class com.game.Engine

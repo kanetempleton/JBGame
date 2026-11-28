@@ -1,221 +1,88 @@
 package com.game.net;
 
-import com.db.*;
-import com.server.entity.*;
-import com.game.entity.player.*;
-import com.game.entity.*;
-import com.game.*;
-import com.Main;
+import com.game.Engine;
+import com.game.entity.player.Player;
 import com.game.map.Map;
-import java.util.ArrayList;
+import com.server.entity.ServerConnection;
 
-public class PacketHandler extends DatabaseUtility {
+/**
+ * Reads what clients send. Every message is {@code game::<length>::<payload>}
+ * and the payload is one of:
+ *
+ * <pre>
+ * join:&lt;user&gt;&amp;&lt;pass&gt;        log in (user "guest" needs no password)
+ * key:&lt;left|right|up|down&gt;   start moving
+ * keyup:&lt;direction&gt;          stop moving
+ * request:map;&lt;slot&gt;;&lt;x&gt;;&lt;y&gt; ask for the map section containing tile (x, y)
+ * chat:&lt;text&gt;                say something to everyone
+ * logoutgame                 leave
+ * </pre>
+ */
+public class PacketHandler {
 
-    private Engine game;
+    public static final int MAX_CHAT = 120;
+    private final Engine game;
 
     public PacketHandler(Engine e) {
-        game=e;
+        game = e;
     }
 
-    public void handleNetworkPacket(ServerConnection c, int len, String s2) {
-        //s = "keypress:down"
-        String[] ssplit = s2.split("::");
-        if (ssplit.length!=3) {
-            System.out.println("game packet processing error for "+s2);
+    public void handleNetworkPacket(ServerConnection c, int len, String raw) {
+        String[] parts = raw.split("::", 3);
+        if (parts.length != 3 || !parts[0].equals("game"))
+            return;
+        String s = parts[2];
+
+        if (s.startsWith("join:")) {
+            String body = s.substring(5);
+            int amp = body.indexOf('&');
+            String user = amp >= 0 ? body.substring(0, amp) : body;
+            String pass = amp >= 0 ? body.substring(amp + 1) : "";
+            game.controller().attemptLogin(c, user.trim(), pass);
             return;
         }
-        s2 = ssplit[2];
-        len = s2.length();
-        String s = s2.substring(0,len);
-        System.out.println("HANDLE NETWORK PACKET LENGTH "+len+" : "+s);
-        if (s.equals("fetch:kane")) {
-            System.out.println("login");
-            new ServerQuery(this,c,"select x,y,z from players where username='kane';") {
-                public void done() {
-                    c.sendMessage("coords:"+getResponse());
-                }
-            };
-            c.getServer().sendMessage(c,"okay");
-        }
-        String[] S = s.split(":");
-        if (s.equals("logoutgame")) {
 
-            c.getServer().sendMessage(c,"goodbye");
-
-            Player x = game.entityManager().getPlayerForConnection(c);
-            int code = Map.mapcode(x.getX()/50,x.getY()/50);
-           // ArrayList<Integer> entities = Main.launcher.game().entityManager().entitiesInMapSection(code);
-           /* if (entities!=null) {
-                for (int xq : entities) {
-                    Entity e = Main.launcher.game().entityManager().get(xq);
-                    if (e==null)
-                        continue;
-                    if (e.isPlayer() && e.getGameID()!=x.getGameID()) {
-                        Player xxx = (Player)e;
-                        xxx.getConnection().sendMessage("hereisplayer:"+x.getGameID()+":-2,-2,-2");
-                    }
-                }
-            }*/
-            game.controller().savePlayerToDatabase(x);
-            game.entityManager().removePlayer(x);
-            System.out.println("removed "+x+" from the game.");
-            c.disconnect();
-        }
-        if (S.length==2 && S[0].equals("join")) {
-            String u = S[1].split("&")[0];
-            String p = S[1].split("&")[1];
-            attemptLogin(c,u,p);
-        }
-        if (s.startsWith("key:")) {
-            switch (s.split(":")[1]) {
-                case "right":
-                    Player p = game.entityManager().getPlayerForConnection(c);
-                //    p.setX(p.getX()+1);
-                    p.velocity().setX(1);
-                    break;
-                case "left":
-                    p = game.entityManager().getPlayerForConnection(c);
-                  //  p.setX(p.getX()-1);
-                    p.velocity().setX(-1);
-                    break;
-                case "up":
-                    p = game.entityManager().getPlayerForConnection(c);
-                    //p.setY(p.getY()-1);
-                    p.velocity().setY(-1);
-                    break;
-                case "down":
-                    p = game.entityManager().getPlayerForConnection(c);
-                   // p.setY(p.getY()+1);
-                    p.velocity().setY(1);
-                    break;
+        synchronized (game.lock) {
+            Player p = game.entityManager().getPlayerForConnection(c);
+            if (p == null) // everything else needs a logged-in player
+                return;
+            if (s.equals("logoutgame")) {
+                game.controller().leave(p, true);
+            } else if (s.startsWith("key:")) {
+                move(p, s.substring(4), 1);
+            } else if (s.startsWith("keyup:")) {
+                move(p, s.substring(6), 0);
+            } else if (s.startsWith("request:map;")) {
+                String[] d = s.substring(8).split(";");
+                if (d.length != 4)
+                    return;
+                try {
+                    int slot = Integer.parseInt(d[1]), x = Integer.parseInt(d[2]), y = Integer.parseInt(d[3]);
+                    // only hand out sections near the player who is asking
+                    if (x < 0 || y < 0 || Math.abs(x - p.getX()) > 3 * Map.SECTION || Math.abs(y - p.getY()) > 3 * Map.SECTION)
+                        return;
+                    game.map().mapDump(c, slot, Map.mapcode(x / Map.SECTION, y / Map.SECTION));
+                } catch (NumberFormatException e) { /* not a map request we understand */ }
+            } else if (s.startsWith("chat:")) {
+                String text = s.substring(5).replaceAll("[\\p{Cntrl}]", " ").trim();
+                if (text.isEmpty() || !p.mayChat())
+                    return;
+                if (text.length() > MAX_CHAT)
+                    text = text.substring(0, MAX_CHAT);
+                String line = "chat:" + p.getUsername() + ":" + text;
+                for (Player other : game.entityManager().players())
+                    other.send(line);
             }
-        }
-        else if (s.startsWith("keyup:")) {
-            switch (s.split(":")[1]) {
-                case "right":
-                    Player p = game.entityManager().getPlayerForConnection(c);
-           //         p.setX(p.getX()+1);
-                      p.velocity().setX(0);
-                    break;
-                case "left":
-                    //movePlayer(c,"x",-1);
-                    p = game.entityManager().getPlayerForConnection(c);
-                 //   p.setX(p.getX()-1);
-                      p.velocity().setX(0);
-                    // game.getEntityManager().getPlayerForConnection(c).velocity().setX(game.getEntityManager().getPlayerForConnection(c).velocity().x()-1);
-                    break;
-                case "up":
-                    //movePlayer(c,"y",1);
-                    p = game.entityManager().getPlayerForConnection(c);
-                 //   p.setY(p.getY()-1);
-                      p.velocity().setY(0);
-                    break;
-                case "down":
-                    p = game.entityManager().getPlayerForConnection(c);
-                 //   p.setY(p.getY()+1);
-                     p.velocity().setY(0);
-                    // game.getEntityManager().getPlayerForConnection(c).velocity().setY(game.getEntityManager().getPlayerForConnection(c).velocity().y()+1);
-                    // game.getEntityManager().getPlayerForConnection(c).velocity().setY(1);
-                    //movePlayer(c,"y",-1);
-                    break;
-            }
-        }
-        else if (s.startsWith("request:")) { //requesting data
-
-            String[] scom = s.split(":");
-            if (scom.length ==2) {
-                String[] dats = scom[1].split(";");
-                if (dats.length>0) {
-                    String reqWhat = dats[0];
-                    if (reqWhat.equals("map")) {
-                        if (dats.length == 4) {
-                            int localMapNumber = Integer.parseInt(dats[1]);
-                            int mapX = Integer.parseInt(dats[2]);
-                            int mapY = Integer.parseInt(dats[3]);
-                            int secNum = Map.mapcode(mapX/50,mapY/50);
-                            game.map().mapDump(c,localMapNumber,secNum);
-                        }
-                    }
-                }
-            }
-
-        }
-
-    }
-
-    public void attemptLogin(ServerConnection c, String user, String pass) {
-
-        new ServerQuery(this,c,"select COUNT(username) from users where username='"+user+"'") {
-            public void done() {
-                String resp = getResponse();
-                if (resp.split("=")[1].equals("0")) {
-                    System.out.println("user doesn't exist; register");
-                    c.sendMessage("needregister");
-                    c.disconnect();
-                } else { //user exists; check password
-                    new ServerQuery(this,c,"select password from users where username='"+user+"'") {
-                        public void done() {
-                            byte[] k = (new String("jjf8943hr203hfao")).getBytes();//block size = 16
-                            byte[] IV = (new String("1234567890abcdef")).getBytes();//
-                            String cat = ""+(new String(IV))+"";
-                            String crp = Main.launcher.cryptography().bytesToHex(Main.launcher.cryptography().cbcEncrypt(pass.getBytes(),k,IV));
-                            if (getResponse().split("=")[1].equals(cat+crp)) { //password ok; check player info
-                                new ServerQuery(this,c,"select COUNT(username) from players where username='"+user+"'") {
-                                    public void done() {
-                                        if (getResponse().split("=")[1].equals("0")) {
-                                            System.out.println("player doesn't exist; create new character");
-                                            game.controller().loginNewPlayer(c,user);
-                                        } else { //player exists; load info
-                                            game.controller().loginPlayer(c,user);
-                                        }
-                                    }
-                                };
-                            } else {
-                                System.out.println("invalid password; game login rejected");
-                                c.sendMessage("invalidpw");
-                                c.disconnect();
-                            }
-                        }
-                    };
-                }
-            }
-        };
-    }
-
-    public void movePlayer(ServerConnection c,String coord,int amount) {
-
-        new ServerQuery(this,c,"select "+coord+" from players where username='kane';") {
-            public void done() {
-                int x = Integer.parseInt(getResponse().split("=")[1].split("]")[0]);
-                System.out.println(coord+"=:"+x);
-                new ServerQuery(this,c,"update players set "+coord+"="+(x+amount)+" where username='kane';") {
-                    public void done() {
-                        new ServerQuery(this,c,"select x,y,z from players where username='kane';") {
-                            public void done() {
-                                c.sendMessage("coords:"+getResponse());
-                            }
-                        };
-                    }
-                };
-
-            }
-        };
-    }
-
-    public void serverAction(ServerQuery q) {
-        switch (q.type()) {
-            case 3:
-                System.out.println("res="+q.getResponse());
-                break;
         }
     }
 
-    /*public void movePlayer(int xi, int amt) {
-        if (xi==0) {
-            int nx =
+    private void move(Player p, String dir, int on) {
+        switch (dir) {
+            case "right": if (on == 1 || p.velocity().x() > 0) p.velocity().setX(on); break;
+            case "left":  if (on == 1 || p.velocity().x() < 0) p.velocity().setX(-on); break;
+            case "down":  if (on == 1 || p.velocity().y() > 0) p.velocity().setY(on); break;
+            case "up":    if (on == 1 || p.velocity().y() < 0) p.velocity().setY(-on); break;
+            default:
         }
     }
-*/
-
-
 }

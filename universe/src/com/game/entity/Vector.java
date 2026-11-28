@@ -1,56 +1,38 @@
 package com.game.entity;
 
-
+/** An integer (x, y, z) triple: a position or a velocity, in tiles. */
 public class Vector {
 
-    private int x,y,z;
+    private int x, y, z;
 
-    public Vector() {
-        x=0;
-        y=0;
-        z=0;
+    public Vector() { }
+
+    public Vector(int x, int y, int z) {
+        setData(x, y, z);
     }
 
     public void setData(int x, int y, int z) {
-        this.x=x;
-        this.y=y;
-        this.z=z;
-    }
-    public int x() {return x;}
-    public int y() {return y;}
-    public int z() {return z;}
-    public void setX(int a) {x=a;}
-    public void setY(int a) {y=a;}
-    public void setZ(int a) {z=a;}
-
-    public void add(Vector V) {
-        this.x+=V.x();
-        this.y+=V.y();
-        this.z+=V.z();
+        this.x = x;
+        this.y = y;
+        this.z = z;
     }
 
-    public void multiply(int c) {
-        this.x*=c;
-        this.y*=c;
-        this.z*=c;
+    public void add(Vector v) {
+        x += v.x;
+        y += v.y;
+        z += v.z;
     }
+
+    public Vector duplicate() { return new Vector(x, y, z); }
+    public boolean equals(Vector v) { return v != null && x == v.x && y == v.y && z == v.z; }
+    public boolean isZero() { return x == 0 && y == 0 && z == 0; }
+    public int x() { return x; }
+    public int y() { return y; }
+    public int z() { return z; }
+    public void setX(int v) { x = v; }
+    public void setY(int v) { y = v; }
+    public void setZ(int v) { z = v; }
 
     @Override
-    public String toString() {
-        return "<"+x+","+y+","+z+">";
-    }
-
-    public Vector duplicate() {
-        Vector q = new Vector();
-        q.setData(this.x,this.y,this.z);
-        return q;
-    }
-
-    public boolean equals(Vector v) {
-        return (this.x==v.x && this.y==v.y && this.z==v.z);
-    }
-
-
-
-
+    public String toString() { return x + "," + y + "," + z; }
 }

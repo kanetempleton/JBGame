@@ -1,8 +1,12 @@
 #!/bin/bash
-
+# Run JBGame. Reads universe/config/application.conf.
+set -e
+cd "$(dirname "$0")"
+JBEND_DIR="$(cd "${JBEND_DIR:-../JBend}" && pwd)"
+[ -d universe/out/com/game ] || ./build.sh
+if [ ! -f universe/config/application.conf ]; then
+    cp universe/config/application.conf.example universe/config/application.conf
+    echo "Created universe/config/application.conf from the example. Edit the database settings in it."
+fi
 cd universe
-
-today=`date +%Y-%m-%d.%H:%M:%S` 
-titl=Console_Log_${today}.txt
-
-(java -cp ./out:$PWD/res/lib/JBend.jar:$PWD/res/lib/mysql-connector-java-8.0.19/mysql-connector-java-8.0.19.jar com/Main "$@") 2>&1 | tee logs/${titl}
+exec java -cp "out:$JBEND_DIR/JBend.jar:$JBEND_DIR/universe/res/lib/mysql-connector-java-8.0.19/mysql-connector-java-8.0.19.jar" com.Main "$@"

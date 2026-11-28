@@ -1,0 +1,6 @@
+universe/out/
+universe/config/application.conf
+*.class
+.DS_Store
+*.iml
+.idea/

@@ -1,40 +1,31 @@
-<!DOCTYPE HTML>
-
-<html>
-	<head>
-		<title>Multiplayer Game</title>
-		<link rel="stylesheet" href="gamestyle.css">
-		<li style="text-align:right;list-style-type: square;">
-			<a href="/pages/login/login.html">Log In</a>
-		</li>
-		<li style="text-align:right;list-style-type: square;">
-			<a href="/pages/login/register.html">Register</a>
-		</li>
-		<li style="text-align:right;list-style-type: square;">
-			<a href="/apiweb/pages/dev/index.html">Development Blog</a>
-		</li >
-		<li style="text-align:right;list-style-type: square;">
-			<a href="/apiweb/index.html">Backend API</a>
-		</li>
-		<li style="text-align:right;list-style-type: square;">
-			<a href="https://github.com/kanetempleton/JBGame">Source (game)</a>
-		</li>
-		<li style="text-align:right;list-style-type: square;">
-			<a href="https://github.com/kanetempleton/JBend">Source (backend)</a>
-		</li>
-		<hr class="solid">
-	</head>
-	<body>
-	<div>
-		<h1 style="text-align: center;">Multiplayer Game - Home</h1>
-		<p>This is my current development page for my 2D multiplayer game created from scratch in Java.
-			This site allows you to create a user and play the game via the webclient.
-			You can also view the update logs and the source code via the "Development Blog" link.
-			JavaScript is required to play the game in your browser.
-			Mobile is currently not supported.
-			Downloadable client will be released eventually.</p>
-		<a href="/pages/game/play.html"><img src="play.png"></a>
-
-	</div>
-
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JBGame</title>
+    <style>
+        body { margin: 0; background: #0d1117; color: #c9d1d9; font-family: Verdana, sans-serif; line-height: 1.6; }
+        main { max-width: 640px; margin: 0 auto; padding: 40px 20px; }
+        h1 { font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif; font-weight: normal; font-size: 34px; margin: 0 0 4px; color: #fff; }
+        a { color: #58a6ff; }
+        a.play { display: inline-block; margin: 18px 0; padding: 12px 26px; background: #2f6fd6; color: #fff; text-decoration: none; border-radius: 4px; font-size: 17px; }
+        a.play:focus-visible { outline: 3px solid #fff; }
+        li { margin: 4px 0; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>JBGame</h1>
+    <p>A 2D multiplayer tile world, written from scratch in Java on the JBend backend, with a JavaScript canvas client.</p>
+    <a class="play" href="pages/game/play.html">Play in your browser</a>
+    <ul>
+        <li>Walk with the arrow keys or WASD. Press Enter to chat.</li>
+        <li>Play as a guest, or register so your character's position is saved.</li>
+        <li>Other players near you appear on your screen as they move.</li>
+    </ul>
+    <p><a href="pages/dev/gamedev.html">Development log</a> from 2021.</p>
+    <p>Source: <a href="https://github.com/kanetempleton/JBGame">game</a> and <a href="https://github.com/kanetempleton/JBend">backend</a>.</p>
+</main>
+</body>
 </html>
