@@ -17,9 +17,16 @@
         @media (pointer: coarse) { body.in-game #pad { display: grid; } }
         p.note { font-size: 12px; color: #8b949e; text-align: center; margin: 8px 0 0; }
         p.note a { color: #58a6ff; }
+        /* inside the site's /play/jbgame page */
+        body.embed { background: #0d1117; }
+        body.embed #wrap { padding: 0; }
+        body.embed canvas { border: 0; }
+        body.embed p.note { display: none; }
+        body.embed #under { padding: 0 6px 6px; }
     </style>
 </head>
 <body>
+<script>if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');</script>
 <div id="wrap">
     <canvas id="canvas" width="600" height="600"></canvas>
     <div id="under">
@@ -35,5 +42,21 @@
 <!-- JBend fills these in from application.conf (set jbgame-api / set jbgame-ws). Left as they are, play.js uses its defaults. -->
 <script>window.JBGAME = { api: "{{jbend:jbgame-api}}", ws: "{{jbend:jbgame-ws}}" };</script>
 <script src="play.js"></script>
+<script>
+// Embedded in a page of the same site: tell it how tall the game is, whenever that changes.
+(function () {
+    if (!document.body.classList.contains('embed') || window.parent === window) return;
+    var last = 0;
+    function report() {
+        var h = document.getElementById('wrap').getBoundingClientRect().height;
+        if (Math.abs(h - last) < 1) return;
+        last = h;
+        window.parent.postMessage({ embedHeight: h }, location.origin);
+    }
+    if (window.ResizeObserver) new ResizeObserver(report).observe(document.getElementById('wrap'));
+    window.addEventListener('load', report);
+    setInterval(report, 1000);
+})();
+</script>
 </body>
 </html>
