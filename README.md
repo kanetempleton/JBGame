@@ -5,7 +5,8 @@ A 2D multiplayer tile world. The server is Java on my own backend,
 
 **Play it:** https://kanetempleton.com/JBend/demo/jbgame/pages/game/play.html
 
-You walk around an island with whoever else is online, see them move, and chat. Guests can play at once;
+You walk around an island with whoever else is online, see them move, and chat. Arrow keys, or click (on a phone,
+tap) where you want to go. Guests can play at once;
 registered players keep their position between visits. That is the whole game so far. What it is, mostly, is a
 working example of a real-time game server built on JBend: a game loop, a wire protocol, map streaming, logins
 and persistence, in about 900 lines of Java.
@@ -41,6 +42,7 @@ Text messages over the WebSocket. Client to server, each wrapped as `game::<leng
 | `join:<user>&<pass>` | Log in. `join:guest&` plays without an account; `join:&` uses the browser's session. |
 | `key:<left\|right\|up\|down>` | Start moving |
 | `keyup:<direction>` | Stop moving |
+| `walk:<x>,<y>` | Walk to that tile, up to 12 away. The server finds the path around water and walks it a tile per tick; a key press cancels it. |
 | `request:map;<slot>;<x>;<y>` | Send me the section containing tile (x, y) |
 | `chat:<text>` | Say something to everyone |
 | `logoutgame` | Leave |

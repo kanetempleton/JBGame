@@ -1,6 +1,10 @@
 package com.game.map;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 import com.db.DatabaseUtility;
 import com.db.ServerQuery;
@@ -79,6 +83,54 @@ public class Map extends DatabaseUtility {
 
     public static boolean walkable(int tile) {
         return tile != OCEAN && tile != SWAMP && tile != VOID;
+    }
+
+    /**
+     * The shortest walk from (sx, sy) toward (tx, ty), searching at most
+     * {@code radius} tiles from the start in each direction. If the target
+     * can't be reached (you tapped the sea), the walk ends at the reachable
+     * tile closest to it. Returns the tiles to step on, start excluded; empty
+     * if there is nowhere better to go.
+     */
+    public List<int[]> path(int sx, int sy, int tx, int ty, int radius) {
+        int size = radius * 2 + 1, ox = sx - radius, oy = sy - radius;
+        int[] from = new int[size * size];
+        java.util.Arrays.fill(from, -1);
+        int start = radius * size + radius;
+        from[start] = start;
+        ArrayDeque<Integer> queue = new ArrayDeque<>();
+        queue.add(start);
+        int best = start, bestDist = Math.abs(tx - sx) + Math.abs(ty - sy);
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!queue.isEmpty()) {
+            int cur = queue.poll();
+            int cx = cur % size, cy = cur / size;
+            int d = Math.abs(tx - (cx + ox)) + Math.abs(ty - (cy + oy));
+            if (d < bestDist) {
+                best = cur;
+                bestDist = d;
+                if (d == 0)
+                    break;
+            }
+            for (int[] dir : dirs) {
+                int nx = cx + dir[0], ny = cy + dir[1];
+                if (nx < 0 || ny < 0 || nx >= size || ny >= size)
+                    continue;
+                int n = ny * size + nx;
+                if (from[n] != -1)
+                    continue;
+                int wx = nx + ox, wy = ny + oy;
+                if (!inBounds(wx, wy) || !walkable(tileAt(wx, wy)))
+                    continue;
+                from[n] = cur;
+                queue.add(n);
+            }
+        }
+        List<int[]> out = new ArrayList<>();
+        for (int at = best; at != start; at = from[at])
+            out.add(new int[]{at % size + ox, at / size + oy});
+        Collections.reverse(out);
+        return out;
     }
 
     /** The tile at a world position. */

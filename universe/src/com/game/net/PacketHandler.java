@@ -13,6 +13,7 @@ import com.server.entity.ServerConnection;
  * join:&lt;user&gt;&amp;&lt;pass&gt;        log in (user "guest" needs no password)
  * key:&lt;left|right|up|down&gt;   start moving
  * keyup:&lt;direction&gt;          stop moving
+ * walk:&lt;x&gt;,&lt;y&gt;              walk to that tile, around anything in the way (click or tap to walk)
  * request:map;&lt;slot&gt;;&lt;x&gt;;&lt;y&gt; ask for the map section containing tile (x, y)
  * chat:&lt;text&gt;                say something to everyone
  * logoutgame                 leave
@@ -21,6 +22,8 @@ import com.server.entity.ServerConnection;
 public class PacketHandler {
 
     public static final int MAX_CHAT = 120;
+    /** How far away a click-to-walk target may be, in tiles. The screen shows 7 in each direction. */
+    public static final int WALK_RANGE = 12;
     private final Engine game;
 
     public PacketHandler(Engine e) {
@@ -48,6 +51,18 @@ public class PacketHandler {
                 return;
             if (s.equals("logoutgame")) {
                 game.controller().leave(p, true);
+            } else if (s.startsWith("walk:")) {
+                String[] xy = s.substring(5).split(",");
+                if (xy.length != 2)
+                    return;
+                try {
+                    int x = Integer.parseInt(xy[0].trim()), y = Integer.parseInt(xy[1].trim());
+                    // only somewhere the player can see: no pathfinding across the whole world
+                    if (Math.abs(x - p.getX()) > WALK_RANGE || Math.abs(y - p.getY()) > WALK_RANGE)
+                        return;
+                    p.velocity().setData(0, 0, 0);
+                    p.setPath(game.map().path(p.getX(), p.getY(), x, y, WALK_RANGE + 4));
+                } catch (NumberFormatException e) { /* not a walk we understand */ }
             } else if (s.startsWith("key:")) {
                 move(p, s.substring(4), 1);
             } else if (s.startsWith("keyup:")) {
@@ -77,6 +92,8 @@ public class PacketHandler {
     }
 
     private void move(Player p, String dir, int on) {
+        if (on == 1)
+            p.clearPath(); // a key press takes over from a click-to-walk
         switch (dir) {
             case "right": if (on == 1 || p.velocity().x() > 0) p.velocity().setX(on); break;
             case "left":  if (on == 1 || p.velocity().x() < 0) p.velocity().setX(-on); break;
