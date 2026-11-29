@@ -2,7 +2,7 @@ package com.game.mon;
 
 /**
  * The kinds of ByteMon. Every ByteMon is a piece of old computer hardware with
- * four moves. The numbers were chosen by solving the game: with 16 health each
+ * four moves (BitChu has five). The numbers were chosen by solving the game: with 16 health each
  * and WRITE at 5, BitChu against Floppit is won by whoever moves first when
  * both play perfectly, so neither is simply the better one.
  */
@@ -10,8 +10,8 @@ public enum Species {
 
     /** A pocket calculator. Slow to start, frightening once it has multiplied. */
     BITCHU("bitchu", "BitChu", 16,
-            new String[]{"ADD", "SUBTRACT", "MULTIPLY", "DIVIDE"},
-            new String[]{"+1 health per BitChu", "-1 enemy health per BitChu", "Twice as many BitChus (max 8)", "Halve both healths. Once a battle."}),
+            new String[]{"ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "CLEAR"},
+            new String[]{"+1 health each", "-1 enemy health each", "Double the BitChus", "Halve both healths", "Back to one BitChu"}),
 
     /** A 3.5 inch floppy disk. Hits hard from the first turn, and can undo damage by loading its save. */
     FLOPPIT("floppit", "Floppit", 16,

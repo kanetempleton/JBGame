@@ -777,8 +777,8 @@
             frameBox(24, 408, 552, 126, DIM);
             fit(m.name.toUpperCase() + '   HEALTH ' + k.health + (m.id === '0' ? '   CAN NEVER BE LOST' : ''), 36, 430, 14, AMBER, 528);
             k.moves.forEach(function (mv, i) {
-                fit(mv.n, 36, 454 + i * 20, 13, GREEN, 110);
-                fit(mv.i.toUpperCase(), 150, 454 + i * 20, 12, DIM, 415);
+                fit(mv.n, 36, 450 + i * 18, 13, GREEN, 110);
+                fit(mv.i.toUpperCase(), 150, 450 + i * 18, 12, DIM, 415);
             });
         }
         arcadeButton('CLOSE', null, 220, 546, 160, 40, true, GREEN, function () { showMons = false; });
@@ -894,9 +894,11 @@
 
         // your four moves, and CATCH and RUN against a wild one
         var left = Math.max(0, Math.ceil((b.ms - (now - b.at)) / 1000));
+        // four moves in two rows of two; five (BitChu) in rows of three
+        var cols = b.moves.length > 4 ? 3 : 2, bw = cols === 3 ? 130 : 200, gap = 8;
         b.moves.forEach(function (m, n) {
-            var x = 20 + (n % 2) * 208, y = 460 + Math.floor(n / 2) * 66, on = b.yourTurn && m.ok;
-            arcadeButton((n + 1) + ' ' + m.n, (m.ok ? m.i : m.why).toUpperCase(), x, y, 200, 58, on, GREEN, function () { b.yourTurn = false; send('mon:move:' + n); });
+            var x = 20 + (n % cols) * (bw + gap), y = 460 + Math.floor(n / cols) * 66, on = b.yourTurn && m.ok;
+            arcadeButton((n + 1) + ' ' + m.n, (m.ok ? m.i : m.why).toUpperCase(), x, y, bw, 58, on, GREEN, function () { b.yourTurn = false; send('mon:move:' + n); });
         });
         if (b.kind === 'wild') {
             var pulse = b['catch'] && Math.floor(now / 300) % 2;
@@ -947,7 +949,7 @@
         }
         if (!b.yourTurn) return false;
         var k = key.toLowerCase();
-        if (k >= '1' && k <= '4' && b.moves[+k - 1] && b.moves[+k - 1].ok) { b.yourTurn = false; send('mon:move:' + (+k - 1)); return true; }
+        if (k >= '1' && k <= '9' && b.moves[+k - 1] && b.moves[+k - 1].ok) { b.yourTurn = false; send('mon:move:' + (+k - 1)); return true; }
         if (k === 'c' && b['catch']) { b.yourTurn = false; send('mon:catch'); return true; }
         if (k === 'r' && b.run) { b.yourTurn = false; send('mon:run'); return true; }
         return false;

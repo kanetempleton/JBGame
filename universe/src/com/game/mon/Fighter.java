@@ -12,7 +12,6 @@ public class Fighter {
     public final int max;
     public int hp;
     public int copies = 1;          // BitChu: how many of them there are now
-    public boolean divided;         // BitChu: DIVIDE has been used
     public int saved = -1;          // Floppit: the health it saved, -1 if nothing is saved
     public int recharge;            // Floppit: turns until CORRUPT can be used again
     public boolean corrupted;       // its next move will misfire
@@ -25,13 +24,13 @@ public class Fighter {
 
     /** Why move m can't be used right now, or null if it can. */
     public String refused(int m) {
-        if (m < 0 || m > 3)
+        if (m < 0 || m >= species.moves.length)
             return "No such move.";
         if (species == Species.BITCHU) {
             if (m == 2 && copies >= Species.MAX_COPIES)
-                return "8 BitChus is a full byte.";
-            if (m == 3 && divided)
-                return "DIVIDE works once a battle.";
+                return "8 is a full byte";
+            if (m == 4 && copies == 1)
+                return "Only one BitChu";
         } else {
             if (m == 1 && saved < 0)
                 return "Nothing is saved.";
@@ -73,8 +72,10 @@ public class Fighter {
                 case 2:
                     copies *= 2;
                     return label + " used MULTIPLY. Now there are " + copies + " of them.";
+                case 4:
+                    copies = 1;
+                    return label + " used CLEAR. Back to one BitChu.";
                 default:
-                    divided = true;
                     hp = (hp + 1) / 2;
                     foe.hp = (foe.hp + 1) / 2;
                     return who() + " used DIVIDE. Both healths are cut in half.";

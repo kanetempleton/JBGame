@@ -237,7 +237,7 @@ public class Battle {
 
     static int wildMove(Fighter me, Fighter foe) {
         List<Integer> ok = new ArrayList<>();
-        for (int m = 0; m < 4; m++)
+        for (int m = 0; m < me.species.moves.length; m++)
             if (me.refused(m) == null)
                 ok.add(m);
         if (me.species == Species.FLOPPIT) {
@@ -257,7 +257,7 @@ public class Battle {
             return 2;
         if (me.hp <= me.max / 2 && random.nextInt(10) < 4)
             return 0;
-        if (!me.divided && foe.hp > me.hp + 4 && random.nextInt(10) < 5)
+        if (foe.hp > me.hp + 4 && random.nextInt(10) < 3)
             return 3;
         return random.nextInt(10) < 8 ? 1 : ok.get(random.nextInt(ok.size()));
     }
@@ -280,7 +280,7 @@ public class Battle {
             }
             Fighter me = fighter(turn);                     // out of time: a move is made for them
             List<Integer> ok = new ArrayList<>();
-            for (int m = 0; m < 4; m++)
+            for (int m = 0; m < me.species.moves.length; m++)
                 if (me.refused(m) == null)
                     ok.add(m);
             log(player(turn).getUsername() + " ran out of time.");
@@ -403,7 +403,7 @@ public class Battle {
         s.append(",\"ms\":").append(left);
         s.append(",\"moves\":[");
         if (mine != null)
-            for (int m = 0; m < 4; m++) {
+            for (int m = 0; m < mine.species.moves.length; m++) {
                 String why = mine.refused(m);
                 s.append(m == 0 ? "" : ",").append("{\"n\":\"").append(mine.species.moves[m]).append("\",\"i\":").append(Mons.quote(mine.species.info[m]))
                         .append(",\"ok\":").append(why == null).append(",\"why\":").append(Mons.quote(why == null ? "" : why)).append('}');

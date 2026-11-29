@@ -18,14 +18,15 @@ streaming, turn-based battles run on the server, logins and persistence, in abou
 Everyone starts with **BitChu**, a pocket calculator. Wild **Floppits**, floppy disks, wander the map. Walk into
 one and a battle starts.
 
-A battle is one ByteMon against another, taking turns. Each has 16 health and four moves:
+A battle is one ByteMon against another, taking turns. Each has 16 health; BitChu has five moves, Floppit four:
 
 | | Move | What it does |
 |---|---|---|
 | BitChu | ADD | +1 health |
 | | SUBTRACT | -1 enemy health |
 | | MULTIPLY | Twice as many BitChus: 2, 4, then 8 (8 bits make a byte). They share one health bar, and every ADD and SUBTRACT after that counts once for each of them. |
-| | DIVIDE | Cuts both healths in half, rounding up. Once a battle. |
+| | DIVIDE | Cuts both healths in half, rounding up |
+| | CLEAR | Back to one BitChu |
 | Floppit | SAVE | Remembers its health |
 | | LOAD | Goes back to the health it saved. The save is used up. |
 | | WRITE | -5 enemy health |
@@ -47,7 +48,7 @@ Logging out in the middle is a loss. A battle nobody finishes in 25 rounds is a 
 The numbers weren't picked by feel. I wrote a solver that plays every possible battle perfectly from both
 sides. With my first guess, WRITE at 2 damage, BitChu won every time, even moving second. With 16 health each
 and WRITE at 5, BitChu against Floppit is won by whoever moves first, either way round, which is why a coin
-decides who that is.
+decides who that is. That still holds since DIVIDE became unlimited and CLEAR was added.
 
 Wild ByteMon play badly on purpose (`Battle.wildMove`). Against a wild Floppit, a BitChu that multiplies twice
 and then subtracts catches it about three times in four; one that only ever subtracts, about one time in ten.

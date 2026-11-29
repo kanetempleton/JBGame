@@ -222,7 +222,7 @@ public class Mons extends DatabaseUtility {
         for (Species sp : Species.values()) {
             kinds.append(kinds.length() > 9 ? "," : "").append("{\"id\":\"").append(sp.id).append("\",\"title\":").append(quote(sp.title))
                     .append(",\"health\":").append(sp.health).append(",\"moves\":[");
-            for (int m = 0; m < 4; m++)
+            for (int m = 0; m < sp.moves.length; m++)
                 kinds.append(m == 0 ? "" : ",").append("{\"n\":\"").append(sp.moves[m]).append("\",\"i\":").append(quote(sp.info[m])).append('}');
             kinds.append("]}");
         }
