@@ -56,7 +56,7 @@ public class Map extends DatabaseUtility {
                         n++;
                     }
                 }
-                Console.output("JBGame", "Map ready: " + n + " stored sections, the rest generated.");
+                Console.output("ByteMon", "Map ready: " + n + " stored sections, the rest generated.");
             }
         };
     }

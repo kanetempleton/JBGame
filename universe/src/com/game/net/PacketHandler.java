@@ -16,6 +16,7 @@ import com.server.entity.ServerConnection;
  * walk:&lt;x&gt;,&lt;y&gt;              walk to that tile, around anything in the way (click or tap to walk)
  * request:map;&lt;slot&gt;;&lt;x&gt;;&lt;y&gt; ask for the map section containing tile (x, y)
  * chat:&lt;text&gt;                say something to everyone
+ * mon:...                    ByteMon: battles, catching, challenges (see Mons.java)
  * logoutgame                 leave
  * </pre>
  */
@@ -51,6 +52,10 @@ public class PacketHandler {
                 return;
             if (s.equals("logoutgame")) {
                 game.controller().leave(p, true);
+            } else if (s.startsWith("mon:")) {
+                game.mons().handle(p, s.substring(4));
+            } else if (p.battle != null && (s.startsWith("walk:") || s.startsWith("key:"))) {
+                // no walking away from a battle
             } else if (s.startsWith("walk:")) {
                 String[] xy = s.substring(5).split(",");
                 if (xy.length != 2)

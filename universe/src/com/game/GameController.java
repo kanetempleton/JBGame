@@ -99,7 +99,7 @@ public class GameController extends DatabaseUtility {
                     new ServerQuery(GameController.this, c, "INSERT INTO " + players + " (username, x, y, z) VALUES (?, ?, ?, ?)",
                             username, p.getX(), p.getY(), p.getZ()) {
                         public void done() {
-                            Console.output("JBGame", "New character for " + username);
+                            Console.output("ByteMon", "New character for " + username);
                             joinPlayer(p);
                         }
                     };
@@ -138,7 +138,8 @@ public class GameController extends DatabaseUtility {
             }
             for (Player everyone : game.entityManager().players())
                 everyone.send("online:" + game.entityManager().numPlayers());
-            Console.output("JBGame", p.getUsername() + " joined (" + game.entityManager().numPlayers() + " online)");
+            game.mons().joined(p);
+            Console.output("ByteMon", p.getUsername() + " joined (" + game.entityManager().numPlayers() + " online)");
         }
     }
 
@@ -147,6 +148,7 @@ public class GameController extends DatabaseUtility {
         synchronized (game.lock) {
             if (game.entityManager().getPlayerForConnection(p.getConnection()) != p)
                 return;
+            game.mons().left(p);
             game.entityManager().removePlayer(p);
             savePlayerToDatabase(p);
             for (Player other : game.entityManager().players()) {
@@ -154,7 +156,7 @@ public class GameController extends DatabaseUtility {
                 other.send("chat::" + p.getUsername() + " has left.");
                 other.send("online:" + game.entityManager().numPlayers());
             }
-            Console.output("JBGame", p.getUsername() + " left (" + game.entityManager().numPlayers() + " online)");
+            Console.output("ByteMon", p.getUsername() + " left (" + game.entityManager().numPlayers() + " online)");
         }
         if (closeConnection) {
             p.send("goodbye");

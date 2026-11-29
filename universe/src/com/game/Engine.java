@@ -7,6 +7,7 @@ import com.console.Console;
 import com.game.entity.EntityManager;
 import com.game.entity.player.Player;
 import com.game.map.Map;
+import com.game.mon.Mons;
 import com.game.net.PacketHandler;
 
 /**
@@ -39,6 +40,7 @@ public class Engine implements Runnable {
     private final PacketHandler packetHandler = new PacketHandler(this);
     private final GameController controller = new GameController(this);
     private final Map map = new Map();
+    private final Mons mons = new Mons(this);
     private volatile boolean running = true;
     private long ticks;
 
@@ -54,15 +56,16 @@ public class Engine implements Runnable {
         String prefix = Main.launcher.setting("jbgame-table-prefix", "jbgame_");
         controller.init(prefix + "players");
         map.load(prefix + "maps");
+        mons.init(prefix + "bytemon");
         Main.launcher.putStatus("jbgamePlayers", () -> String.valueOf(entityManager.numPlayers()));
-        Console.register("players", "", "List the players in JBGame", args -> {
+        Console.register("players", "", "List the players in ByteMon", args -> {
             synchronized (lock) {
-                Console.output("JBGame", entityManager.numPlayers() + " online");
+                Console.output("ByteMon", entityManager.numPlayers() + " online");
                 for (Player p : entityManager.players())
-                    Console.output("JBGame", "  " + p.getUsername() + " at " + p.coords() + (p.isGuest() ? " (guest)" : ""));
+                    Console.output("ByteMon", "  " + p.getUsername() + " at " + p.coords() + (p.isGuest() ? " (guest)" : ""));
             }
         });
-        Console.output("JBGame", "Engine running, " + (1000 / GAME_TICK_TIME_MS) + " ticks a second.");
+        Console.output("ByteMon", "Engine running, " + (1000 / GAME_TICK_TIME_MS) + " ticks a second.");
         while (running) {
             long start = System.currentTimeMillis();
             try {
@@ -83,6 +86,7 @@ public class Engine implements Runnable {
         synchronized (lock) {
             ticks++;
             entityManager.tick();
+            mons.tick(ticks);   // wild ByteMon, battles, challenges
             List<Player> players = entityManager.players();
             for (Player p : players) {
                 if (p.getConnection().isClosed()) {
@@ -114,4 +118,5 @@ public class Engine implements Runnable {
     public EntityManager entityManager() { return entityManager; }
     public GameController controller() { return controller; }
     public Map map() { return map; }
+    public Mons mons() { return mons; }
 }
