@@ -27,7 +27,7 @@ import com.game.map.Map;
  *
  * <p>What the server sends:</p>
  * <pre>
- * species:[{"id","title","health","moves":[{"n","i"}]}]  the kinds of ByteMon and their moves, when you join
+ * species:[{"id","title","health","rarity","about","moves":[{"n","i"}]}]  the kinds of ByteMon and their moves, when you join
  * mons:[{"id":"0","sp":"bitchu","name":"BitChu"},...]     your ByteMon
  * wild:&lt;id&gt;,&lt;species&gt;,&lt;x&gt;,&lt;y&gt;,&lt;1 if in a battle&gt;;...   the wild ByteMon near you, once a second
  * busy:&lt;player id&gt;:&lt;1|0&gt;                                that player is in a battle, or no longer
@@ -52,6 +52,8 @@ public class Mons extends DatabaseUtility {
     private String table = "jbgame_bytemon";
     private long lastId;
     private long respawnAt;
+    private long sudoAt;                 // when sudo may appear again, after it was caught or deleted
+    public static final long SUDO_RESPAWN_MS = 10 * 60 * 1000;
     private boolean filled;
 
     public Mons(Engine game) {
@@ -71,20 +73,32 @@ public class Mons extends DatabaseUtility {
         if (!filled) {                                       // the world starts full of wild ByteMon
             filled = true;
             for (int i = 0; i < SPAWN_WILD; i++)
-                spawn(true);
+                spawn(pick(true), true);
             for (int i = 0; i < WORLD_WILD; i++)
-                spawn(false);
+                spawn(pick(false), false);
+            // for testing: -Dbytemon.near=sudo,windows puts those kinds right by the start
+            for (String id : System.getProperty("bytemon.near", "").split(",")) {
+                Species s = Species.of(id.trim());
+                WildMon w = s == null ? null : spawn(s, true);
+                if (w != null && s == Species.SUDO)
+                    sudoAt = Long.MAX_VALUE;
+            }
             Console.output("ByteMon", wild.size() + " wild ByteMon are roaming the map.");
         }
         if (ticks % 10 == 0 && now >= respawnAt) {           // caught or deleted ones are replaced, one at a time
-            int near = 0;
-            for (WildMon w : wild)
-                if (w.nearSpawn)
-                    near++;
+            int near = 0, far = 0;
+            boolean sudo = false;
+            for (WildMon w : wild) {
+                if (w.species == Species.SUDO) sudo = true;
+                else if (w.nearSpawn) near++;
+                else far++;
+            }
             if (near < SPAWN_WILD)
-                spawn(true);
-            else if (wild.size() - near < WORLD_WILD)
-                spawn(false);
+                spawn(pick(true), true);
+            else if (far < WORLD_WILD)
+                spawn(pick(false), false);
+            else if (!sudo && now >= sudoAt && spawn(Species.SUDO, false) != null)   // only ever one sudo
+                notice("A wild sudo has appeared somewhere on the island.");
         }
         List<Player> players = game.entityManager().players();
         // walking onto a wild ByteMon starts a battle with it
@@ -114,7 +128,20 @@ public class Mons extends DatabaseUtility {
 
     private static final int[] GROUND = {Map.GRASS, Map.SAND, Map.DIRT, Map.DARK_GRASS, Map.LIGHT_GRASS};
 
-    private void spawn(boolean nearSpawn) {
+    /* a kind of ByteMon for the wild, by how common each is. Only the common ones live near the spawn */
+    private Species pick(boolean nearSpawn) {
+        int total = 0;
+        for (Species s : Species.values())
+            if (s.weight > 0 && (!nearSpawn || s.rarity.equals("Common")))
+                total += s.weight;
+        int r = random.nextInt(total);
+        for (Species s : Species.values())
+            if (s.weight > 0 && (!nearSpawn || s.rarity.equals("Common")) && (r -= s.weight) < 0)
+                return s;
+        return Species.FLOPPIT;
+    }
+
+    private WildMon spawn(Species species, boolean nearSpawn) {
         for (int tries = 0; tries < 60; tries++) {
             int x, y;
             if (nearSpawn) {
@@ -142,17 +169,23 @@ public class Mons extends DatabaseUtility {
                 crowded |= Math.abs(p.getX() - x) <= 2 && Math.abs(p.getY() - y) <= 2;
             if (crowded)
                 continue;
-            WildMon w = new WildMon(Species.FLOPPIT, x, y, nearSpawn);
-            if (game.entityManager().add(w))
-                wild.add(w);
-            return;
+            if (species == Species.SUDO && !nearSpawn && Math.abs(x - Player.START_X) + Math.abs(y - Player.START_Y) < 60)
+                continue;                                    // sudo lives far from where people start
+            WildMon w = new WildMon(species, x, y, nearSpawn);
+            if (!game.entityManager().add(w))
+                return null;
+            wild.add(w);
+            return w;
         }
+        return null;
     }
 
     void removeWild(WildMon w) {
         wild.remove(w);
         game.entityManager().remove(w);
         respawnAt = System.currentTimeMillis() + RESPAWN_MS;
+        if (w.species == Species.SUDO)
+            sudoAt = System.currentTimeMillis() + SUDO_RESPAWN_MS;
     }
 
     private void sendWild(Player p) {
@@ -221,9 +254,10 @@ public class Mons extends DatabaseUtility {
         StringBuilder kinds = new StringBuilder("species:[");   // what each kind of ByteMon can do, for the client to show
         for (Species sp : Species.values()) {
             kinds.append(kinds.length() > 9 ? "," : "").append("{\"id\":\"").append(sp.id).append("\",\"title\":").append(quote(sp.title))
-                    .append(",\"health\":").append(sp.health).append(",\"moves\":[");
+                    .append(",\"health\":").append(sp.health).append(",\"rarity\":").append(quote(sp.rarity))
+                    .append(",\"about\":").append(quote(sp.about)).append(",\"moves\":[");
             for (int m = 0; m < sp.moves.length; m++)
-                kinds.append(m == 0 ? "" : ",").append("{\"n\":\"").append(sp.moves[m]).append("\",\"i\":").append(quote(sp.info[m])).append('}');
+                kinds.append(m == 0 ? "" : ",").append("{\"n\":").append(quote(sp.moves[m].name)).append(",\"i\":").append(quote(sp.moves[m].info)).append('}');
             kinds.append("]}");
         }
         p.send(kinds.append(']').toString());

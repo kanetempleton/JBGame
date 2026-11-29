@@ -519,6 +519,226 @@
                 ['.KFWEEWWWWEEWFK.', '.KFWWTWWWWTWWFK.', '.KFWWWWWWWWWWFK.', '.KFWWWWEEWWWWFK.', '.KffffEEffffffK.'],
                 ['.KFWEEWWWWEEWFK.', '.KFWWWWWWWWWWFK.', '.KFWWTWWWWTWWFK.', '.KFWWWEEEEWWWFK.', '.KffffffffffffK.']
             ]
+        },
+        sudo: {
+            pal: { K: '#101418', C: '#f5c518', c: '#b8860b', S: '#3a3f47', T: '#06120a', G: '#39ff6a', R: '#ff3d3d', r: '#7a1010' },
+            eyes: [[5, 6], [10, 6]],
+            rows: [
+                '...C...CC...C...',
+                '...CC.CCCC.CC...',
+                '...CcCCccCCcC...',
+                '.KKKKKKKKKKKKKK.',
+                '.KSSSSSSSSSSSSK.',
+                '.KSTTTTTTTTTTSK.',
+                '.KSTRRTTTTRRTSK.',
+                '.KSTrRTTTTRrTSK.',
+                '.KSTTTTTTTTTTSK.',
+                '.KSTGTTTTTTTTSK.',
+                '.KSTTGTTTTTTTSK.',
+                '.KSTGTTGGGGTTSK.',
+                '.KSSSSSSSSSSSSK.',
+                '.KKKKKKKKKKKKKK.',
+                '.....KSSSSK.....',
+                '...KKKKKKKKKK...'
+            ]
+        },
+        usbee: {
+            pal: { K: '#101418', Y: '#ffd21f', B: '#1a1a1a', W: '#cfe9ff', w: '#8fbfe6', M: '#c9ced6', m: '#6f7682', E: '#ffffff', P: '#e0483a' },
+            eyes: [[9, 6]],
+            rows: [
+                '................',
+                '.....WW..WW.....',
+                '....WwWWWWwW....',
+                '.....WWWWWW.....',
+                '..KKKKKKKKKK....',
+                '.KYBBYYBBYYYKKK.',
+                '.KYBBYYBBYEKMmMK',
+                '.KYBBYYBBYKKMMMK',
+                'KKYBBYYBBYYYMmMK',
+                '.KYBBYYBBYPYKKK.',
+                '..KKKKKKKKKK....',
+                '...K..K..K......',
+                '..K..K..K.......',
+                '................',
+                '................',
+                '................'
+            ]
+        },
+        wifido: {
+            pal: { K: '#101418', A: '#58c7ff', W: '#e8e2d0', w: '#b9b29d', D: '#2b2f36', G: '#39ff6a', g: '#ffb000', N: '#101418', P: '#ff7aa8' },
+            eyes: [[4, 8], [11, 8]],
+            rows: [
+                '................',
+                '.K....AAAA....K.',
+                '.K...A....A...K.',
+                '.K.....AA.....K.',
+                '.K............K.',
+                '.K............K.',
+                '.KKKKKKKKKKKKKK.',
+                '.KWWWWWWWWWWWWK.',
+                '.KWWKWWWWWWKWWK.',
+                '.KWWWWWKKWWWWWK.',
+                '.KWWWWWWPPWWWWK.',
+                '.KwwwwwwPwwwwwK.',
+                '.KDGDGDgDGDDDDK.',
+                '.KKKKKKKKKKKKKK.',
+                '..KK........KK..',
+                '................'
+            ]
+        },
+        windows: {
+            pal: { K: '#101418', T: '#9aa5b1', t: '#c9d1db', S: '#d0d0d0', R: '#e0483a', B: '#1f5fc4', W: '#ffffff', w: '#9cc0ff' },
+            eyes: [[4, 6], [4, 9]],
+            rows: [
+                '................',
+                '.KKKKKKKKKKKKKK.',
+                '.KtTTTTTTTTSSRK.',
+                '.KKKKKKKKKKKKKK.',
+                '.KBBBBBBBBBBBBK.',
+                '.KBBBBBBBBBBBBK.',
+                '.KBBWBBBWBBBBBK.',
+                '.KBBBBBWBBBBBBK.',
+                '.KBBBBBWBBBBBBK.',
+                '.KBBWBBBWBBBBBK.',
+                '.KBBBBBBBBBBBBK.',
+                '.KBBwwwwwwwBBBK.',
+                '.KBBwwwwBBBBBBK.',
+                '.KKKKKKKKKKKKKK.',
+                '...KK......KK...',
+                '................'
+            ]
+        },
+        blockchain: {
+            pal: { K: '#101418', L: '#ffc46b', O: '#f7931a', o: '#b86a0f', M: '#9aa1ab', m: '#5b616b', E: '#101418' },
+            eyes: [[3, 4], [11, 10]],
+            rows: [
+                '................',
+                '.KKKKKKK........',
+                '.KLLLLLKK.......',
+                '.KOOOOOoK.......',
+                '.KOEOEOoK.......',
+                '.KOOOOOoK.......',
+                '.KOEEEOoKMM.....',
+                '.KKKKKKKKm.M....',
+                '........M.mM....',
+                '.........MMKKKKK',
+                '.........KLLLLLK',
+                '.........KOEOEOK',
+                '.........KOOOOoK',
+                '.........KOEEEoK',
+                '.........KKKKKKK',
+                '................'
+            ]
+        },
+        trojan: {
+            pal: { K: '#101418', H: '#9c6a35', h: '#5e3b1a', Y: '#e0b04a', W: '#8f9399', w: '#4a4e55', E: '#ffffff' },
+            eyes: [[11, 3]],
+            rows: [
+                '..........KK....',
+                '.........KHHK...',
+                '........KHHHHK..',
+                '.......KHHHKHHK.',
+                '......YKHHHHHHHK',
+                '.....YKHHHHKKKK.',
+                '....YKHHHHK.....',
+                '..KKKKHHHHK.....',
+                '.KHHHHHHHHHK....',
+                '.KHhhhHHHHHK....',
+                '.KHhHhHHHHHK....',
+                '.KHhhhHHHHHK....',
+                '.KHHHHHHHHHK....',
+                '..KhK..KhK......',
+                '.KKKKKKKKKKK....',
+                '..WwW...WwW.....'
+            ]
+        },
+        qwerty: {
+            pal: { K: '#101418', G: '#e6e3da', g: '#b8b4a8', D: '#2a2a2a', P: '#ff7aa8' },
+            eyes: [[5, 8], [10, 8]],
+            rows: [
+                '................',
+                '..KKKKKKKKKKKK..',
+                '.KgGGGGGGGGGGgK.',
+                '.KgGDDDGGGGGGgK.',
+                '.KgGDGDGGGGGGgK.',
+                '.KgGDDDGGGGGGgK.',
+                '.KgGGGGDGGGGGgK.',
+                '.KgGGGGGGGGGGgK.',
+                '.KgGGKGGGGKGGgK.',
+                '.KgGGGGGGGGGGgK.',
+                '.KgGGGKPPKGGGgK.',
+                '.KggggggggggggK.',
+                '.KKKKKKKKKKKKKK.',
+                '...KK......KK...',
+                '................',
+                '................'
+            ]
+        },
+        cursory: {
+            pal: { K: '#101418', M: '#d6d8dc', m: '#9aa0a8', C: '#3a3f47', S: '#5b5f6b', P: '#ff7aa8' },
+            eyes: [[6, 8], [9, 8]],
+            rows: [
+                '.......CC.......',
+                '......C..C......',
+                '.........C......',
+                '....KKKKKKKK....',
+                '...KMMMKSKMMMK..',
+                '...KMMMKSKMMMK..',
+                '...KMMMKKKMMMK..',
+                '...KMMMMMMMMMK..',
+                '...KMMKMMKMMMK..',
+                '...KMMMMMMMMMK..',
+                '...KMMMMPPMMMK..',
+                '...KmMMMMMMMmK..',
+                '....KmmmmmmmK...',
+                '.....KKKKKKK....',
+                '................',
+                '................'
+            ]
+        },
+        printergeist: {
+            pal: { K: '#101418', P: '#d8d8d0', p: '#a5a59a', W: '#ffffff', E: '#101418', G: '#39ff6a', w: '#cfd8ff' },
+            eyes: [[5, 1], [9, 1]],
+            rows: [
+                '....WWWWWWW.....',
+                '....WEWWWEW.....',
+                '....WWWWWWW.....',
+                '....WWWEWWW.....',
+                '....WWEWEWW.....',
+                '..KKKKKKKKKKKK..',
+                '.KPPPPPPPPPPPPK.',
+                '.KPPPPPPPPPGPPK.',
+                '.KppppppppppppK.',
+                '.KPKKKKKKKKKKPK.',
+                '.KPPPPPPPPPPPPK.',
+                '.KKKKKKKKKKKKKK.',
+                '..w..w..w..w....',
+                '...w..w..w..w...',
+                '..w..w..w..w....',
+                '................'
+            ]
+        },
+        recursaur: {
+            pal: { K: '#101418', D: '#3fae49', d: '#2a7a33', W: '#ffffff', E: '#101418', Y: '#ffd21f' },
+            eyes: [[10, 2]],
+            rows: [
+                '........KKKKK...',
+                '.......KDDDDDK..',
+                '.......KDWEDDDK.',
+                '.......KDDDDDDDK',
+                '.......KDDDKKKK.',
+                '..K...KDDDDK....',
+                '.KDK.KDDDDDDK...',
+                '.KDDKDDYDDYDK...',
+                '..KDDDYDddYDDK..',
+                '...KDDYDddYDK...',
+                '....KDDYDYDDK...',
+                '....KDDKKDDK....',
+                '....KdK..KdK....',
+                '....KKK..KKK....',
+                '................',
+                '................'
+            ]
         }
     };
 
@@ -555,6 +775,15 @@
                 ctx.fillStyle = o.flash ? '#ffffff' : (o.glitch && shift && c !== 'K' ? CYAN : s.pal[c]);
                 ctx.fillRect(Math.round(px), Math.round(py), Math.ceil(scale), Math.ceil(scale));
             }
+        }
+        if (o.beg && !s.beg && s.eyes) {                    // begging: tears run down from its eyes
+            ctx.fillStyle = CYAN;
+            s.eyes.forEach(function (e, i) {
+                for (var d = 0; d < 2; d++) {
+                    var k = ((now / 520) + d * 0.5 + i * 0.3) % 1;
+                    ctx.fillRect(x0 + e[0] * scale, Math.round(y0 + (e[1] + 1 + k * 5) * scale), Math.ceil(scale), Math.ceil(scale));
+                }
+            });
         }
     }
 
@@ -680,7 +909,11 @@
                     bv.floats.push({ side: side, text: (is.hp > was.hp ? '+' : '') + (is.hp - was.hp), at: now, good: is.hp > was.hp });
                 if (is && bv[side] === null) bv[side] = is.hp;
             });
-            if (b.seq !== bv.seq) { bv.seq = b.seq; bv.moveAt = now; bv.who = b.lastWho; bv.move = b.lastMove; }
+            if (b.seq !== bv.seq) {
+                bv.seq = b.seq; bv.moveAt = now; bv.who = b.lastWho; bv.move = b.lastMove;
+                var target = b.lastWho === 'you' ? 'foe' : 'you';      // did the move hurt the other one?
+                bv.hitOther = !!(battle && battle[target] && b[target] && b[target].hp < battle[target].hp);
+            }
             if (b.say !== bv.said) { bv.said = b.say; bv.sayAt = now; }
             if (b.phase === 'over' && (!battle || battle.phase !== 'over')) bv.overAt = now;
             battle = b;
@@ -774,11 +1007,13 @@
         var m = myMons.filter(function (x) { return x.id === monPick; })[0] || myMons[0];
         var k = m && kinds[m.sp];
         if (k) {
-            frameBox(24, 408, 552, 126, DIM);
-            fit(m.name.toUpperCase() + '   HEALTH ' + k.health + (m.id === '0' ? '   CAN NEVER BE LOST' : ''), 36, 430, 14, AMBER, 528);
+            frameBox(24, 402, 552, 138, DIM);
+            fit(m.name.toUpperCase() + '   ' + (k.rarity || '').toUpperCase() + '   HEALTH ' + k.health, 36, 420, 14, AMBER, 528);
+            ctx.font = mono(11);
+            wrap((k.about || '').toUpperCase(), 528).slice(0, 2).forEach(function (l, n) { say(l, 36, 436 + n * 13, 11, CYAN); });
             k.moves.forEach(function (mv, i) {
-                fit(mv.n, 36, 450 + i * 18, 13, GREEN, 110);
-                fit(mv.i.toUpperCase(), 150, 450 + i * 18, 12, DIM, 415);
+                fit(mv.n, 36, 468 + i * 14, 12, GREEN, 130);
+                fit(mv.i.toUpperCase(), 170, 468 + i * 14, 11, DIM, 395);
             });
         }
         arcadeButton('CLOSE', null, 220, 546, 160, 40, true, GREEN, function () { showMons = false; });
@@ -794,16 +1029,14 @@
         var side = f === battle.you ? 'you' : 'foe';
         var shown = bv[side] === null ? f.hp : bv[side];
         var low = f.hp * 4 <= f.max;
+        var seg = Math.min(13, 248 / f.max);                // one block per point of health, narrower for the big ones
         for (var i = 0; i < f.max; i++) {
             ctx.fillStyle = i < Math.round(shown) ? (low ? (Math.floor(now / 250) % 2 ? RED : '#7a1d15') : GREEN) : DARK;
-            ctx.fillRect(x + 12 + i * 13, y + 32, 11, 12);
+            ctx.fillRect(Math.round(x + 12 + i * seg), y + 32, Math.max(2, Math.round(seg) - 2), 12);
         }
         say('HP ' + f.hp + '/' + f.max, x + 12, y + 66, 13, low ? RED : GREEN);
-        var tags = [];
-        if (f.copies > 1) tags.push('x' + f.copies);
-        if (f.saved >= 0) tags.push('SAVE:' + f.saved);
-        if (tags.length) say(tags.join(' '), x + 260, y + 66, 13, CYAN, 'right');
-        if (f.corrupted && Math.floor(now / 300) % 2) say('CORRUPTED', x + 260, y + 22, 12, AMBER, 'right');
+        var tags = f.tags || [];
+        if (tags.length) fit(tags.join(' '), x + 260, y + 66, 12, CYAN, 160, 'right');
     }
 
     function drawBattle(dt) {
@@ -851,8 +1084,8 @@
         if (showFoe) drawCrowd(b.foe, 455 + tremble - (bv.who === 'foe' ? lunge : 0), 160 + (bv.who === 'foe' ? lunge * 0.5 : 0), foeScale, foeOpt);
         if (showYou) drawCrowd(b.you, 150 + (bv.who === 'you' ? lunge : 0), 284 - (bv.who === 'you' ? lunge * 0.5 : 0), 8, youOpt);
 
-        // a WRITE is a row of bits thrown across the screen
-        if (bv.move === 'WRITE' && t < 1) {
+        // an attack is a row of bits thrown across the screen
+        if (bv.hitOther && t < 1) {
             var fromFoe = bv.who === 'foe', ax = fromFoe ? 455 : 150, ay = fromFoe ? 160 : 284, zx = fromFoe ? 150 : 455, zy = fromFoe ? 284 : 160;
             for (i = 0; i < 6; i++) {
                 var k = t - i * 0.07;
